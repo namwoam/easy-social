@@ -35,7 +35,7 @@ def register():
             error = "That email is already registered."
 
         # Verify CAPTCHA only after other validation passes
-        if not current_app.config.get('TESTING'):
+        if not current_app.config.get('BYPASS_CAPTCHA', False):
             if not error:
                 if not secret_key:
                     error = "System configuration error: CAPTCHA secret key is not configured."
