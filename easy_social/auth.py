@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .captcha import verify_recaptcha
 from .extensions import db
 from .models import User
 
-import os
-secret_key = os.environ.get('RECAPTCHA_SECRET_KEY')
+secret_key = current_app.config.get('RECAPTCHA_SECRET_KEY')
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 

@@ -4,10 +4,10 @@ import pytest
 import requests
 from easy_social.captcha import verify_recaptcha
 
-pytestmark = pytest.mark.unit
-
 class TestVerifyRecaptcha:
     """Unit tests for the verify_recaptcha function"""
+
+    pytestmark = pytest.mark.unit
 
     def test_verify_recaptcha_missing_token(self, app):
         """Test that missing token returns False"""
