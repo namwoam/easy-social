@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import logging
+
 import requests
 from flask import current_app
+
+logger = logging.getLogger(__name__)
 
 
 def verify_recaptcha(token: str) -> tuple[bool, str]:
@@ -33,11 +37,13 @@ def verify_recaptcha(token: str) -> tuple[bool, str]:
 
         if result.get("success"):
             return True, ""
+
+        error_codes = result.get("error-codes", [])
+        if error_codes:
+            logger.warning("reCAPTCHA verification failed: %s", ", ".join(error_codes))
         else:
-            error_codes = result.get("error-codes", [])
-            error_message = "CAPTCHA verification failed."
-            if error_codes:
-                error_message += f" Error: {', '.join(error_codes)}"
-            return False, error_message
-    except Exception as e:
-        return False, f"Failed to verify CAPTCHA: {str(e)}"
+            logger.warning("reCAPTCHA verification failed: no error codes provided")
+        return False, "CAPTCHA verification failed. Please try again."
+    except requests.RequestException as e:
+        logger.error("reCAPTCHA request failed: %s", e)
+        return False, "Could not verify CAPTCHA. Please try again later."
