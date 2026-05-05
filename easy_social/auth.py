@@ -23,24 +23,24 @@ def register():
 
         error = None
 
-        # Verify CAPTCHA first
-        if not captcha_token:
-            error = "Please complete the CAPTCHA verification."
-        else:
-            captcha_valid, captcha_error = verify_recaptcha(captcha_token)
-            if not captcha_valid:
-                error = captcha_error
+        # Validate form fields first
+        if not username or not email or not password:
+            error = "Username, email, and password are required."
+        elif len(username) > 40:
+            error = "Username must be 40 characters or fewer."
+        elif User.query.filter_by(username=username).first():
+            error = "That username is already taken."
+        elif User.query.filter_by(email=email).first():
+            error = "That email is already registered."
 
-        # Validate form fields if CAPTCHA passed
+        # Verify CAPTCHA only after other validation passes
         if not error:
-            if not username or not email or not password:
-                error = "Username, email, and password are required."
-            elif len(username) > 40:
-                error = "Username must be 40 characters or fewer."
-            elif User.query.filter_by(username=username).first():
-                error = "That username is already taken."
-            elif User.query.filter_by(email=email).first():
-                error = "That email is already registered."
+            if not captcha_token:
+                error = "Please complete the CAPTCHA verification."
+            else:
+                captcha_valid, captcha_error = verify_recaptcha(captcha_token)
+                if not captcha_valid:
+                    error = captcha_error
 
         if error:
             flash(error, "error")
