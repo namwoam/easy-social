@@ -3,7 +3,7 @@
 {% block content %}
   <section class="auth-panel">
     <h1>Create account</h1>
-    <form method="post" class="form-stack">
+    <form method="post" class="form-stack" id="register-form">
       <label>
         Username
         <input name="username" maxlength="40" autocomplete="username" required>
@@ -16,9 +16,17 @@
         Password
         <input name="password" type="password" autocomplete="new-password" required>
       </label>
+      {% if config.RECAPTCHA_SITE_KEY %}
+      <div class="g-recaptcha" data-sitekey="{{ config.RECAPTCHA_SITE_KEY }}"></div>
+      {% else %}
+      <p class="muted">Registration is temporarily unavailable because CAPTCHA is not configured.</p>
+      {% endif %}
       <button type="submit">Register</button>
     </form>
     <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
   </section>
+  {% if config.RECAPTCHA_SITE_KEY %}
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  {% endif %}
 {% endblock %}
 
