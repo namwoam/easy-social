@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import tempfile
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -20,11 +21,24 @@ def app():
                 "UPLOAD_FOLDER": str(Path(temp_dir) / "uploads"),
                 "MEDIA_STORAGE_BACKEND": "local",
                 "WTF_CSRF_ENABLED": False,
+                "RECAPTCHA_SITE_KEY": "test-site-key",
+                "RECAPTCHA_SECRET_KEY": "test-secret-key",
             }
         )
         with app.app_context():
             db.create_all()
         yield app
+
+
+@pytest.fixture(autouse=True)
+def mock_captcha():
+    """Auto-mock CAPTCHA verification for all tests"""
+    with patch("easy_social.captcha.requests.post") as mock_post:
+        # By default, CAPTCHA verification succeeds
+        mock_response = MagicMock()
+        mock_response.json.return_value = {"success": True}
+        mock_post.return_value = mock_response
+        yield mock_post
 
 
 @pytest.fixture()
@@ -39,6 +53,7 @@ def register(client, username: str, email: str | None = None, password: str = "p
             "username": username,
             "email": email or f"{username}@example.com",
             "password": password,
+            "g-recaptcha-response": "test-captcha-token",
         },
         follow_redirects=True,
     )

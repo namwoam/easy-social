@@ -3,6 +3,7 @@ from __future__ import annotations
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
+from .captcha import verify_recaptcha
 from .extensions import db
 from .models import User
 
@@ -18,16 +19,28 @@ def register():
         username = request.form.get("username", "").strip()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        captcha_token = request.form.get("g-recaptcha-response", "")
 
         error = None
-        if not username or not email or not password:
-            error = "Username, email, and password are required."
-        elif len(username) > 40:
-            error = "Username must be 40 characters or fewer."
-        elif User.query.filter_by(username=username).first():
-            error = "That username is already taken."
-        elif User.query.filter_by(email=email).first():
-            error = "That email is already registered."
+
+        # Verify CAPTCHA first
+        if not captcha_token:
+            error = "Please complete the CAPTCHA verification."
+        else:
+            captcha_valid, captcha_error = verify_recaptcha(captcha_token)
+            if not captcha_valid:
+                error = captcha_error
+
+        # Validate form fields if CAPTCHA passed
+        if not error:
+            if not username or not email or not password:
+                error = "Username, email, and password are required."
+            elif len(username) > 40:
+                error = "Username must be 40 characters or fewer."
+            elif User.query.filter_by(username=username).first():
+                error = "That username is already taken."
+            elif User.query.filter_by(email=email).first():
+                error = "That email is already registered."
 
         if error:
             flash(error, "error")

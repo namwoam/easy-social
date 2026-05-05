@@ -12,6 +12,7 @@ dependencies = [
     "Flask-SQLAlchemy>=3.1.1,<4.0.0",
     "psycopg[binary]>=3.2.0,<4.0.0",
     "python-dotenv>=1.0.1,<2.0.0",
+    "requests>=2.31.0,<3.0.0",
     "supabase>=2.24.0,<3.0.0",
 ]
 
@@ -27,6 +28,7 @@ addopts = "-m 'not ui'"
 markers = [
     "unit: focused unit tests for isolated functions and model behavior",
     "integration: Flask integration tests that exercise routes or cross-module behavior",
+    "e2e: end-to-end tests that test complete workflows",
     "ui: browser-based Selenium UI tests",
 ]
 
