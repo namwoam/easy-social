@@ -7,6 +7,8 @@ from .captcha import verify_recaptcha
 from .extensions import db
 from .models import User
 
+import os
+
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -35,7 +37,8 @@ def register():
             error = "That email is already registered."
 
         # Verify CAPTCHA only after other validation passes
-        if not current_app.config.get('BYPASS_CAPTCHA', False):
+        bypass_captcha = current_app.config.get('BYPASS_CAPTCHA', False) or os.environ.get('BYPASS_CAPTCHA') == '1'
+        if not bypass_captcha:
             if not error:
                 if not secret_key:
                     error = "System configuration error: CAPTCHA secret key is not configured."

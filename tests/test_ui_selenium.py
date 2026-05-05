@@ -21,12 +21,8 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 @pytest.fixture(autouse=True)
-def bypass_captcha_for_selenium(app):
-    app.config["BYPASS_CAPTCHA"] = True
-    
-    yield
-
-    app.config["BYPASS_CAPTCHA"] = False
+def bypass_captcha_for_selenium(monkeypatch):
+    monkeypatch.setenv("BYPASS_CAPTCHA", "1")
 
 @pytest.fixture(scope="module")
 def ui_app():
