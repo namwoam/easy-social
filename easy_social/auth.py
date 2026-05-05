@@ -7,6 +7,9 @@ from .captcha import verify_recaptcha
 from .extensions import db
 from .models import User
 
+import os
+secret_key = os.environ.get('RECAPTCHA_SECRET_KEY')
+
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
@@ -35,7 +38,9 @@ def register():
 
         # Verify CAPTCHA only after other validation passes
         if not error:
-            if not captcha_token:
+            if not secret_key:
+                error = "System configuration error: CAPTCHA secret key is not configured."
+            elif not captcha_token:
                 error = "Please complete the CAPTCHA verification."
             else:
                 captcha_valid, captcha_error = verify_recaptcha(captcha_token)
