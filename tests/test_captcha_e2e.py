@@ -148,7 +148,13 @@ class TestRegistrationE2E:
         # Verify that CAPTCHA verification was called with correct parameters
         assert mock_post.called
         call_args = mock_post.call_args
-        assert "https://www.google.com/recaptcha/api/siteverify" in str(call_args)
-        # Verify the secret key and token were passed
-        assert "test-secret-key" in str(call_args)
-        assert "test-token-12345" in str(call_args)
+        args = call_args.args
+        kwargs = call_args.kwargs
+
+        assert args[0] == "https://www.google.com/recaptcha/api/siteverify"
+
+        # Verify the secret key and token were passed in the request payload
+        data = kwargs["data"]
+        assert data["secret"] == "test-secret-key"
+        assert data["response"] == "test-token-12345"
+        assert kwargs.get("timeout") is not None
