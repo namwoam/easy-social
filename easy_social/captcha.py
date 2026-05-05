@@ -32,8 +32,6 @@ def verify_recaptcha(token: str) -> tuple[bool, str]:
         result = response.json()
 
         if result.get("success"):
-            # Optionally check the score for reCAPTCHA v3
-            # For v2 (checkbox), we just need success to be True
             return True, ""
         else:
             error_codes = result.get("error-codes", [])

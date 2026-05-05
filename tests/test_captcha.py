@@ -1,13 +1,9 @@
 from __future__ import annotations
-
 from unittest.mock import MagicMock, patch
-
 import pytest
-
 from easy_social.captcha import verify_recaptcha
 
 pytestmark = pytest.mark.unit
-
 
 class TestVerifyRecaptcha:
     """Unit tests for the verify_recaptcha function"""
@@ -77,7 +73,6 @@ class TestVerifyRecaptcha:
 
             assert not is_valid
             assert "Failed to verify CAPTCHA" in error_message
-
 
 class TestCaptchaIntegration:
     """Integration tests for CAPTCHA in registration"""
