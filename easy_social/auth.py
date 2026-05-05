@@ -7,13 +7,12 @@ from .captcha import verify_recaptcha
 from .extensions import db
 from .models import User
 
-secret_key = current_app.config.get('RECAPTCHA_SECRET_KEY')
-
 bp = Blueprint("auth", __name__, url_prefix="/auth")
-
 
 @bp.route("/register", methods=["GET", "POST"])
 def register():
+    secret_key = current_app.config.get('RECAPTCHA_SECRET_KEY')
+
     if current_user.is_authenticated:
         return redirect(url_for("social.feed"))
 
