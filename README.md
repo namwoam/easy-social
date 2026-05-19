@@ -31,12 +31,15 @@ SECRET_KEY=change-me
 DATABASE_URL=sqlite:////absolute/path/to/db.sqlite
 ```
 
+For Supabase-backed local or production setup, copy `.env.example` to `.env` and fill in your project credentials.
+
 ## Vercel and Supabase
 
 This repo includes Vercel and Supabase deployment wiring:
 
 - `app.py` exposes the Flask app for Vercel.
 - `vercel.json` keeps Vercel project configuration in the repo.
+- `scripts/sync_vercel_public.py` copies CSS and JS into `public/static/` during the Vercel build so assets are served from the CDN.
 - `requirements.txt` lists runtime dependencies for Vercel, including Postgres and Supabase Storage clients.
 - `scripts/setup_supabase.py` creates the app tables and the public Storage bucket.
 

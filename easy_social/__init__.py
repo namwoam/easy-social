@@ -4,10 +4,13 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from dotenv import load_dotenv
 from flask import Flask
 from sqlalchemy.pool import NullPool
 
 from .extensions import db, login_manager, migrate
+
+load_dotenv()
 from .media import media_url
 from .models import User
 

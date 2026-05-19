@@ -22,6 +22,9 @@ packages = [{ include = "easy_social" }]
 pytest = "^8.2.0"
 selenium = "^4.43.0"
 
+[tool.vercel.scripts]
+build = "python scripts/sync_vercel_public.py"
+
 [tool.pytest.ini_options]
 addopts = "-m 'not ui'"
 markers = [
