@@ -80,7 +80,22 @@
     });
   }
 
+  function setupCaptcha(group) {
+    const image = group.querySelector("[data-captcha-image]");
+    const refresh = group.querySelector("[data-captcha-refresh]");
+    if (!image || !refresh) {
+      return;
+    }
+
+    refresh.addEventListener("click", function () {
+      const url = new URL(image.src, window.location.origin);
+      url.searchParams.set("t", Date.now().toString());
+      image.src = url.toString();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("form.composer").forEach(setupComposer);
+    document.querySelectorAll("[data-captcha-group]").forEach(setupCaptcha);
   });
 })();

@@ -1,12 +1,27 @@
 from __future__ import annotations
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from io import BytesIO
+
+from flask import Blueprint, flash, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
+from .captcha import generate_code, render_image, store_code, validate_captcha
 from .extensions import db
 from .models import User
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
+
+
+@bp.get("/captcha.png")
+def captcha_image():
+    code = generate_code()
+    store_code(code)
+    return send_file(
+        BytesIO(render_image(code)),
+        mimetype="image/png",
+        max_age=0,
+        download_name="captcha.png",
+    )
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -18,9 +33,12 @@ def register():
         username = request.form.get("username", "").strip()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        captcha = request.form.get("captcha", "")
 
         error = None
-        if not username or not email or not password:
+        if not validate_captcha(captcha):
+            error = "The verification code is incorrect or expired. Try again."
+        elif not username or not email or not password:
             error = "Username, email, and password are required."
         elif len(username) > 40:
             error = "Username must be 40 characters or fewer."

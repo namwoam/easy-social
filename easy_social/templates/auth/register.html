@@ -16,9 +16,34 @@
         Password
         <input name="password" type="password" autocomplete="new-password" required>
       </label>
+      <div class="captcha-group" data-captcha-group>
+        <span class="captcha-label">Verification code</span>
+        <div class="captcha-row">
+          <img
+            src="{{ url_for('auth.captcha_image') }}"
+            alt="Verification code image"
+            width="180"
+            height="64"
+            data-captcha-image
+          >
+          <button type="button" class="secondary-button" data-captcha-refresh>
+            Refresh
+          </button>
+        </div>
+        <label class="captcha-input-label">
+          Enter the characters shown above
+          <input
+            name="captcha"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="5"
+            required
+          >
+        </label>
+      </div>
       <button type="submit">Register</button>
     </form>
     <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
   </section>
 {% endblock %}
-
