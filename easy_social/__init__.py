@@ -64,6 +64,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     database_url = _database_url()
     app.config.from_mapping(
+        SITE_NAME=os.environ.get("SITE_NAME", "潘芊寧's Easy Social"),
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-secret-key"),
         SQLALCHEMY_DATABASE_URI=database_url
         or f"sqlite:///{Path(app.instance_path) / 'easy_social.sqlite'}",
