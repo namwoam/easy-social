@@ -30,6 +30,9 @@ markers = [
     "ui: browser-based Selenium UI tests",
 ]
 
+[tool.vercel]
+entrypoint = "app:app"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
