@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, make_response, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
+from .captcha import issue_captcha, render_captcha_image, validate_captcha
 from .extensions import db
 from .models import User
 
@@ -18,6 +19,12 @@ def register():
         username = request.form.get("username", "").strip()
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        captcha = request.form.get("captcha", "")
+
+        captcha_error = validate_captcha(current_app, captcha)
+        if captcha_error:
+            flash(captcha_error, "error")
+            return render_template("auth/register.html")
 
         error = None
         if not username or not email or not password:
@@ -40,6 +47,15 @@ def register():
             return redirect(url_for("social.feed"))
 
     return render_template("auth/register.html")
+
+
+@bp.get("/captcha")
+def captcha():
+    code = issue_captcha(current_app)
+    response = make_response(render_captcha_image(code))
+    response.headers["Content-Type"] = "image/png"
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 
 @bp.route("/login", methods=["GET", "POST"])

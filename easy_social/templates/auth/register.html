@@ -16,9 +16,31 @@
         Password
         <input name="password" type="password" autocomplete="new-password" required>
       </label>
+      <div class="captcha-field">
+        <span class="captcha-label">Verification code</span>
+        <div class="captcha-row">
+          <img
+            id="captcha-image"
+            src="{{ url_for('auth.captcha') }}"
+            alt="Captcha verification code"
+            width="200"
+            height="70"
+          >
+          <button type="button" class="link-button" id="captcha-refresh">New code</button>
+        </div>
+        <label class="captcha-input-label">
+          Enter the code shown above
+          <input name="captcha" autocomplete="off" required maxlength="12">
+        </label>
+      </div>
       <button type="submit">Register</button>
     </form>
     <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
   </section>
+  <script>
+    document.getElementById("captcha-refresh")?.addEventListener("click", () => {
+      const image = document.getElementById("captcha-image");
+      image.src = "{{ url_for('auth.captcha') }}?" + Date.now();
+    });
+  </script>
 {% endblock %}
-

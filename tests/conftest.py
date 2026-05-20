@@ -20,6 +20,7 @@ def app():
                 "UPLOAD_FOLDER": str(Path(temp_dir) / "uploads"),
                 "MEDIA_STORAGE_BACKEND": "local",
                 "WTF_CSRF_ENABLED": False,
+                "CAPTCHA_TEST_ANSWER": "ABCDEF",
             }
         )
         with app.app_context():
@@ -32,13 +33,18 @@ def client(app):
     return app.test_client()
 
 
+CAPTCHA_TEST_ANSWER = "ABCDEF"
+
+
 def register(client, username: str, email: str | None = None, password: str = "password"):
+    client.get("/auth/captcha")
     return client.post(
         "/auth/register",
         data={
             "username": username,
             "email": email or f"{username}@example.com",
             "password": password,
+            "captcha": CAPTCHA_TEST_ANSWER,
         },
         follow_redirects=True,
     )
